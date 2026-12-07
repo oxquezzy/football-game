@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Striker Cup — футбол</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- ===== In-match HUD ===== -->
+  <div id="hud">
+    <div class="scorebar">
+      <div class="team team-blue" id="team-blue">
+        <div class="badge">AZ</div>
+        <div class="team-meta">
+          <div class="team-name">AZURE FC</div>
+          <div class="team-tag">HOME</div>
+        </div>
+        <div class="score" id="score-blue">0</div>
+      </div>
+      <div class="clock">
+        <div class="half-label" id="half-label">1ST HALF</div>
+        <div class="time" id="clock">01:00</div>
+      </div>
+      <div class="team team-red" id="team-red">
+        <div class="score" id="score-red">0</div>
+        <div class="team-meta">
+          <div class="team-name">CRIMSON FC</div>
+          <div class="team-tag">AWAY</div>
+        </div>
+        <div class="badge">CR</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="mute-btn" aria-label="Звук" title="Звук (M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z" fill="currentColor" stroke="none"/>
+          <path class="waves" d="M16 8.7a4.6 4.6 0 0 1 0 6.6M18.6 6.2a8.2 8.2 0 0 1 0 11.6"/>
+          <path class="slash" d="M16 9.5l5 5M21 9.5l-5 5" stroke-width="2"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="pause-btn" aria-label="Пауза" title="Пауза (P)">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect class="pause-icon" x="6.5" y="5" width="3.6" height="14" rx="1.4"/>
+          <rect class="pause-icon" x="13.9" y="5" width="3.6" height="14" rx="1.4"/>
+          <path class="play-icon" d="M8 5.5l10 6.5-10 6.5z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hint-bar">
+      <span class="hint"><kbd>WASD</kbd> движение</span>
+      <span class="hint"><kbd>Shift</kbd> рывок</span>
+      <span class="hint"><kbd>Space</kbd> удар / отбор</span>
+      <span class="hint"><kbd>X</kbd> пас</span>
+      <span class="hint"><kbd>C</kbd> смена</span>
+    </div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <div class="menu-top">
+        <img class="menu-ball" src="assets/ball1.png" alt="">
+        <div class="menu-eyebrow">KENNEY SPORTS · ARCADE FOOTBALL</div>
+        <h1 class="menu-title">STRIKER<span>CUP</span></h1>
+        <p class="menu-sub">Два тайма по минуте, шесть на шесть и один мяч.<br>Выведи свою команду вперёд.</p>
+      </div>
+
+      <div class="menu-section">
+        <div class="section-label">Твоя команда</div>
+        <div class="team-picker">
+          <button class="kit-btn active" data-team="blue">
+            <span class="kit-art"><img src="assets/blue1.png" alt=""></span>
+            <span class="kit-info"><b>AZURE FC</b><i>синие</i></span>
+            <span class="kit-check">✓</span>
+          </button>
+          <button class="kit-btn" data-team="red">
+            <span class="kit-art"><img src="assets/red1.png" alt=""></span>
+            <span class="kit-info"><b>CRIMSON FC</b><i>красные</i></span>
+            <span class="kit-check">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="play-btn" class="play-btn">
+        <span>KICK OFF</span>
+        <i>начать матч</i>
+      </button>
+
+      <div class="menu-controls">
+        <div class="ctrl"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>движение</span></div>
+        <div class="ctrl"><kbd>Shift</kbd><span>рывок</span></div>
+        <div class="ctrl"><kbd>Space</kbd><span>удар / отбор</span></div>
+        <div class="ctrl"><kbd>X</kbd><span>пас</span></div>
+        <div class="ctrl"><kbd>C</kbd><span>смена игрока</span></div>
+        <div class="ctrl"><kbd>P</kbd><span>пауза</span></div>
+      </div>
+
+      <div class="menu-credit">Ассеты: Kenney Sports Pack · CC0 · Сделано для тебя</div>
+    </div>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-kicker">МАТЧ ПРИОСТАНОВЛЕН</div>
+      <h2>ПАУЗА</h2>
+      <div class="panel-actions">
+        <button id="resume-btn" class="btn primary">Продолжить</button>
+        <button id="quit-btn" class="btn">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Half time ===== -->
+  <div id="half-overlay" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-kicker">ПЕРВЫЙ ТАЙМ ЗАВЕРШЁН</div>
+      <h2>HALF TIME</h2>
+      <div class="panel-score">
+        <span class="blue" id="half-score-blue">0</span><em>:</em><span class="red" id="half-score-red">0</span>
+      </div>
+      <p class="panel-sub">Второй тайм начнётся автоматически…</p>
+      <button id="half-continue" class="btn primary">Начать 2-й тайм</button>
+    </div>
+  </div>
+
+  <!-- ===== Full time ===== -->
+  <div id="full-overlay" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-kicker">МАТЧ ЗАВЕРШЁН</div>
+      <h2>FULL TIME</h2>
+      <div class="panel-score">
+        <span class="blue" id="full-score-blue">0</span><em>:</em><span class="red" id="full-score-red">0</span>
+      </div>
+      <div class="result-line" id="result-line">Победа AZURE FC</div>
+      <div class="panel-actions">
+        <button id="rematch-btn" class="btn primary">Играть снова</button>
+        <button id="menu-btn" class="btn">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Goal celebration ===== -->
+  <div id="goal-banner" class="goal-banner">
+    <div class="goal-stripe"></div>
+    <div class="goal-main">GOAL!</div>
+    <div class="goal-sub"><span id="goal-team">AZURE FC</span><span class="dot">•</span><span id="goal-scorer">№9</span></div>
+  </div>
+
+  <div id="toast" class="toast">KICK OFF</div>
+
+  <!-- ===== Loader ===== -->
+  <div id="loader" class="overlay loader-overlay">
+    <div class="loader-card">
+      <img class="loader-ball" src="assets/ball1.png" alt="">
+      <div class="loader-title">STRIKER CUP</div>
+      <div class="loader-bar"><i id="load-fill"></i></div>
+      <div class="loader-hint">Загрузка ассетов…</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
